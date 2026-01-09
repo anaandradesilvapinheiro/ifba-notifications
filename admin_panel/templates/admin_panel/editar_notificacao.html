@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Painel Admin</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'admin_panel:listar_notificacoes' %}">Notificações</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Editar</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-edit"></i> Editar Notificação</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Título -->
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">
+                            Título <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="titulo" 
+                               name="titulo" 
+                               value="{{ notificacao.titulo }}"
+                               required>
+                    </div>
+                    
+                    <!-- Conteúdo -->
+                    <div class="mb-3">
+                        <label for="conteudo" class="form-label">
+                            Conteúdo <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" 
+                                  id="conteudo" 
+                                  name="conteudo" 
+                                  rows="8" 
+                                  required>{{ notificacao.conteudo }}</textarea>
+                    </div>
+                    
+                    <!-- Grupos -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Grupos Destinatários <span class="text-danger">*</span>
+                        </label>
+                        <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                            {% for grupo in grupos %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       name="grupos" 
+                                       value="{{ grupo.id }}" 
+                                       id="grupo{{ grupo.id }}"
+                                       {% if grupo in notificacao.grupos.all %}checked{% endif %}>
+                                <label class="form-check-label d-flex align-items-center" for="grupo{{ grupo.id }}">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 30px; height: 30px; background-color: {{ grupo.cor }}20;">
+                                        <i class="fas {{ grupo.icone }}" style="color: {{ grupo.cor }};"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ grupo.nome }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ grupo.descricao|truncatewords:10 }}</small>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Prioridade -->
+                    <div class="mb-3">
+                        <label for="prioridade" class="form-label">Prioridade</label>
+                        <select class="form-select" id="prioridade" name="prioridade">
+                            <option value="BAIXA" {% if notificacao.prioridade == 'BAIXA' %}selected{% endif %}>Baixa</option>
+                            <option value="NORMAL" {% if notificacao.prioridade == 'NORMAL' %}selected{% endif %}>Normal</option>
+                            <option value="ALTA" {% if notificacao.prioridade == 'ALTA' %}selected{% endif %}>Alta</option>
+                            <option value="URGENTE" {% if notificacao.prioridade == 'URGENTE' %}selected{% endif %}>Urgente</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Anexos Existentes -->
+                    {% if notificacao.anexos.all %}
+                    <div class="mb-3">
+                        <label class="form-label">Anexos Atuais</label>
+                        <div class="list-group">
+                            {% for anexo in notificacao.anexos.all %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas {{ anexo.get_icone }} fa-2x text-primary me-3"></i>
+                                        <div>
+                                            <h6 class="mb-0">{{ anexo.nome_original }}</h6>
+                                            <small class="text-muted">{{ anexo.get_tamanho_formatado }}</small>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <a href="{{ anexo.arquivo.url }}" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#deleteAnexoModal{{ anexo.id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Modal de Confirmação -->
+                            <div class="modal fade" id="deleteAnexoModal{{ anexo.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Confirmar Exclusão</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Tem certeza que deseja deletar o anexo "<strong>{{ anexo.nome_original }}</strong>"?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                            <form method="post" action="{% url 'admin_panel:deletar_anexo' anexo.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="fas fa-trash"></i> Deletar
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Novos Anexos -->
+                    <div class="mb-3">
+                        <label for="anexos" class="form-label">Adicionar Novos Anexos (opcional)</label>
+                        <input type="file" 
+                               class="form-control" 
+                               id="anexos" 
+                               name="anexos" 
+                               multiple
+                               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif,.zip,.rar">
+                    </div>
+                    
+                    <!-- Publicar -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="publicada"
+                                   name="publicada"
+                                   {% if notificacao.publicada %}checked{% endif %}>
+                            <label class="form-check-label" for="publicada">
+                                <strong>Publicada</strong>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Enviar por Email -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="enviar_email"
+                                   name="enviar_email">
+                            <label class="form-check-label" for="enviar_email">
+                                <strong>📧 Reenviar por Email</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Enviar notificação por email novamente para todos os alunos inscritos nos grupos selecionados.
+                                    <br>
+                                    <em>Nota: Emails só serão enviados se a notificação estiver publicada.</em>
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr>
+                    
+                    <!-- Informações -->
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Criada em:</strong> {{ notificacao.criada_em|date:"d/m/Y H:i" }}
+                            <br>
+                            <strong>Última atualização:</strong> {{ notificacao.atualizada_em|date:"d/m/Y H:i" }}
+                            <br>
+                            <strong>Leituras:</strong> {{ notificacao.leituras.count }}
+                        </small>
+                    </div>
+                    
+                    <!-- Botões -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'admin_panel:listar_notificacoes' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

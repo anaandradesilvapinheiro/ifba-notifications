@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'admin_panel:dashboard' %}">Painel Admin</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Minhas Notificações</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-list"></i> Minhas Notificações</h1>
+            <a href="{% url 'admin_panel:criar_notificacao' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nova Notificação
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% if notificacoes %}
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Grupos</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Leituras</th>
+                                    <th>Data</th>
+                                    <th class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for notificacao in notificacoes %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ notificacao.titulo }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ notificacao.conteudo|truncatewords:10 }}</small>
+                                        {% if notificacao.anexos.count > 0 %}
+                                            <br><small><i class="fas fa-paperclip"></i> {{ notificacao.anexos.count }} anexo{{ notificacao.anexos.count|pluralize }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for grupo in notificacao.grupos.all %}
+                                            <span class="badge mb-1" style="background-color: {{ grupo.cor }};">
+                                                <i class="fas {{ grupo.icone }}"></i> {{ grupo.nome }}
+                                            </span>
+                                            {% if not forloop.last %}<br>{% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        <span class="badge {{ notificacao.get_prioridade_badge_class }}">
+                                            {{ notificacao.get_prioridade_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if notificacao.publicada %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Publicada
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-file"></i> Rascunho
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-eye"></i> {{ notificacao.total_leituras }}
+                                    </td>
+                                    <td>
+                                        <small>{{ notificacao.data_publicacao|date:"d/m/Y H:i" }}</small>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="{% url 'admin_panel:editar_notificacao' notificacao.id %}" 
+                                               class="btn btn-outline-primary" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#deleteModal{{ notificacao.id }}"
+                                                    title="Deletar">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Modal de Confirmação -->
+                                        <div class="modal fade" id="deleteModal{{ notificacao.id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Confirmar Exclusão</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Tem certeza que deseja deletar a notificação "<strong>{{ notificacao.titulo }}</strong>"?
+                                                        <br><br>
+                                                        <small class="text-danger">Esta ação não pode ser desfeita.</small>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                        <form method="post" action="{% url 'admin_panel:deletar_notificacao' notificacao.id %}" class="d-inline">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">
+                                                                <i class="fas fa-trash"></i> Deletar
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h4>Nenhuma notificação encontrada</h4>
+                    <p class="text-muted">Você ainda não criou nenhuma notificação.</p>
+                    <a href="{% url 'admin_panel:criar_notificacao' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus"></i> Criar Primeira Notificação
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+        <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}
+

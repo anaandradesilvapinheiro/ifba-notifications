@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-home"></i> Portal do Aluno
+        </h1>
+        <p class="lead">Bem-vindo, {{ user.get_full_name|default:user.username }}!</p>
+
+        {% if total_nao_lidas > 0 %}
+        <div class="alert alert-warning">
+            <i class="fas fa-bell"></i> Você tem <strong>{{ total_nao_lidas }}</strong> notificação{{ total_nao_lidas|pluralize:"ões" }} não lida{{ total_nao_lidas|pluralize }}!
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Notificações Recentes -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-bell"></i> Notificações Recentes</h5>
+                <span class="badge bg-light text-dark">{{ notificacoes|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if notificacoes %}
+                    <div class="list-group list-group-flush">
+                        {% for notificacao in notificacoes %}
+                        <a href="{% url 'student_portal:notificacao_detalhes' notificacao.id %}"
+                           class="list-group-item list-group-item-action {% if not notificacao.foi_lida %}list-group-item-light border-start border-primary border-3{% endif %}">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        {% if not notificacao.foi_lida %}
+                                            <span class="badge bg-primary me-2">Nova</span>
+                                        {% endif %}
+                                        <span class="badge {{ notificacao.get_prioridade_badge_class }} me-2">
+                                            {{ notificacao.get_prioridade_display }}
+                                        </span>
+                                        {{ notificacao.titulo }}
+                                    </h6>
+                                    <p class="mb-1 text-muted small">
+                                        {{ notificacao.conteudo|truncatewords:20 }}
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> {{ notificacao.autor.get_full_name|default:notificacao.autor.username }}
+                                        • <i class="fas fa-clock"></i> {{ notificacao.data_publicacao|timesince }} atrás
+                                        {% if notificacao.anexos.count > 0 %}
+                                            • <i class="fas fa-paperclip"></i> {{ notificacao.anexos.count }} anexo{{ notificacao.anexos.count|pluralize }}
+                                        {% endif %}
+                                    </small>
+                                    <div class="mt-1">
+                                        {% for grupo in notificacao.grupos.all %}
+                                            <span class="badge" style="background-color: {{ grupo.cor }};">
+                                                <i class="fas {{ grupo.icone }}"></i> {{ grupo.nome }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> Você não possui notificações no momento.
+                        <br><small>Inscreva-se em grupos para receber notificações!</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Meus Grupos -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Meus Grupos</h5>
+                <span class="badge bg-light text-dark">{{ inscricoes|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if inscricoes %}
+                    <div class="list-group list-group-flush mb-3">
+                        {% for inscricao in inscricoes %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: {{ inscricao.grupo.cor }}20;">
+                                        <i class="fas {{ inscricao.grupo.icone }}" style="color: {{ inscricao.grupo.cor }};"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-0">{{ inscricao.grupo.nome }}</h6>
+                                    <small class="text-muted">
+                                        {% if inscricao.ativo %}
+                                            <i class="fas fa-check-circle text-success"></i> Ativo
+                                        {% else %}
+                                            <i class="fas fa-times-circle text-danger"></i> Inativo
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning mb-3">
+                        <i class="fas fa-exclamation-triangle"></i> Nenhum grupo inscrito ainda.
+                    </div>
+                {% endif %}
+                <a href="{% url 'student_portal:meus_grupos' %}" class="btn btn-success btn-sm w-100">
+                    <i class="fas fa-cog"></i> Gerenciar Grupos
+                </a>
+            </div>
+        </div>
+
+        <!-- Card de Estatísticas -->
+        <div class="card shadow-sm mt-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Estatísticas</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <h3 class="mb-0 text-primary">{{ inscricoes|length }}</h3>
+                            <small class="text-muted">Grupos</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <h3 class="mb-0 text-warning">{{ total_nao_lidas }}</h3>
+                            <small class="text-muted">Não Lidas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Sobre o Sistema</h5>
+            </div>
+            <div class="card-body">
+                <p>
+                    Este sistema foi desenvolvido para facilitar a comunicação entre a coordenação do IFBA 
+                    e os alunos. Aqui você pode:
+                </p>
+                <ul>
+                    <li>Receber notificações importantes sobre eventos, prazos e avisos</li>
+                    <li>Inscrever-se em tópicos de seu interesse</li>
+                    <li>Acessar informações sobre matrículas e horários</li>
+                    <li>Manter-se atualizado sobre as atividades acadêmicas</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

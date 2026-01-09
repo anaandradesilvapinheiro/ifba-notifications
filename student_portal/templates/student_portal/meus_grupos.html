@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'student_portal:home' %}">Portal do Aluno</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Meus Grupos</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-users"></i> Gerenciar Grupos
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Grupos Inscritos -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-check-circle"></i> Grupos Inscritos
+                    <span class="badge bg-light text-dark float-end">{{ inscricoes|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if inscricoes %}
+                    <div class="list-group">
+                        {% for inscricao in inscricoes %}
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 50px; height: 50px; background-color: {{ inscricao.grupo.cor }}20;">
+                                        <i class="fas {{ inscricao.grupo.icone }} fa-lg" style="color: {{ inscricao.grupo.cor }};"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">{{ inscricao.grupo.nome }}</h6>
+                                            <p class="mb-1 text-muted small">{{ inscricao.grupo.descricao|truncatewords:15 }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-bell"></i> {{ inscricao.total_notificacoes }} notificação{{ inscricao.total_notificacoes|pluralize:"ões" }}
+                                                • <i class="fas fa-calendar"></i> Inscrito em {{ inscricao.inscrito_em|date:"d/m/Y" }}
+                                            </small>
+                                            <br>
+                                            {% if inscricao.ativo %}
+                                                <span class="badge bg-success mt-1">
+                                                    <i class="fas fa-check"></i> Ativo
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary mt-1">
+                                                    <i class="fas fa-times"></i> Inativo
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            {% if inscricao.ativo %}
+                                                <form method="post" action="{% url 'student_portal:desinscrever_grupo' inscricao.grupo.id %}" 
+                                                      onsubmit="return confirm('Tem certeza que deseja se desinscrever do grupo {{ inscricao.grupo.nome }}?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fas fa-times"></i> Sair
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <form method="post" action="{% url 'student_portal:inscrever_grupo' inscricao.grupo.id %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-check"></i> Reativar
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Você ainda não está inscrito em nenhum grupo.
+                        <br><small>Explore os grupos disponíveis ao lado e inscreva-se!</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Grupos Disponíveis -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus-circle"></i> Grupos Disponíveis
+                    <span class="badge bg-light text-dark float-end">{{ grupos_disponiveis|length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if grupos_disponiveis %}
+                    <div class="list-group">
+                        {% for grupo in grupos_disponiveis %}
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-start">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 50px; height: 50px; background-color: {{ grupo.cor }}20;">
+                                        <i class="fas {{ grupo.icone }} fa-lg" style="color: {{ grupo.cor }};"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">{{ grupo.nome }}</h6>
+                                            <p class="mb-1 text-muted small">{{ grupo.descricao|truncatewords:15 }}</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-users"></i> {{ grupo.total_inscritos }} inscrito{{ grupo.total_inscritos|pluralize }}
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <form method="post" action="{% url 'student_portal:inscrever_grupo' grupo.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-success">
+                                                    <i class="fas fa-plus"></i> Inscrever
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> Você já está inscrito em todos os grupos disponíveis!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <a href="{% url 'student_portal:home' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar ao Portal
+        </a>
+    </div>
+</div>
+{% endblock %}
+

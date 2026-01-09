@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt"></i> Painel Administrativo
+        </h1>
+        <p class="lead">Bem-vindo, {{ user.get_full_name|default:user.username }}!</p>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Card: Criar Notificação -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Criar Notificação</h5>
+                <p class="card-text">Envie uma nova notificação para os alunos</p>
+                <a href="{% url 'admin_panel:criar_notificacao' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nova Notificação
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card: Minhas Notificações -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm border-info">
+            <div class="card-body text-center">
+                <i class="fas fa-list fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Minhas Notificações</h5>
+                <p class="card-text">Visualize e gerencie suas notificações</p>
+                <a href="{% url 'admin_panel:listar_notificacoes' %}" class="btn btn-info">
+                    <i class="fas fa-list"></i> Ver Notificações
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card: Importar Alunos -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-file-upload fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Importar Alunos</h5>
+                <p class="card-text">Importe alunos em lote via arquivo CSV</p>
+                <a href="{% url 'admin_panel:importar_alunos' %}" class="btn btn-success">
+                    <i class="fas fa-upload"></i> Importar CSV
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card: Django Admin -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm border-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-cog fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Administração</h5>
+                <p class="card-text">Acesse o painel administrativo completo</p>
+                <a href="/admin/" class="btn btn-warning" target="_blank">
+                    <i class="fas fa-external-link-alt"></i> Django Admin
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Estatísticas Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-primary mb-0">{{ total_notificacoes }}</h3>
+                            <p class="text-muted mb-0">Minhas Notificações</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-success mb-0">{{ total_grupos }}</h3>
+                            <p class="text-muted mb-0">Grupos Ativos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-info mb-0">{{ total_alunos }}</h3>
+                            <p class="text-muted mb-0">Alunos Cadastrados</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="border rounded p-3">
+                            <h3 class="text-warning mb-0">{{ total_inscricoes }}</h3>
+                            <p class="text-muted mb-0">Inscrições Ativas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Notificações Recentes -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bell"></i> Minhas Notificações Recentes</h5>
+            </div>
+            <div class="card-body">
+                {% if notificacoes_recentes %}
+                    <div class="list-group list-group-flush">
+                        {% for notificacao in notificacoes_recentes %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        <span class="badge {{ notificacao.get_prioridade_badge_class }} me-2">
+                                            {{ notificacao.get_prioridade_display }}
+                                        </span>
+                                        {% if not notificacao.publicada %}
+                                            <span class="badge bg-secondary me-2">Rascunho</span>
+                                        {% endif %}
+                                        {{ notificacao.titulo }}
+                                    </h6>
+                                    <p class="mb-1 text-muted small">{{ notificacao.conteudo|truncatewords:15 }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> {{ notificacao.criada_em|timesince }} atrás
+                                        • <i class="fas fa-users"></i> {{ notificacao.grupos.count }} grupo{{ notificacao.grupos.count|pluralize }}
+                                    </small>
+                                </div>
+                                <div>
+                                    <a href="{% url 'admin_panel:editar_notificacao' notificacao.id %}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'admin_panel:listar_notificacoes' %}" class="btn btn-sm btn-outline-primary">
+                            Ver Todas <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> Você ainda não criou nenhuma notificação.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Grupos Populares -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Grupos Mais Populares</h5>
+            </div>
+            <div class="card-body">
+                {% if grupos_populares %}
+                    <div class="list-group list-group-flush">
+                        {% for grupo in grupos_populares %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background-color: {{ grupo.cor }}20;">
+                                        <i class="fas {{ grupo.icone }}" style="color: {{ grupo.cor }};"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-0">{{ grupo.nome }}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-users"></i> {{ grupo.total_inscritos }} inscrito{{ grupo.total_inscritos|pluralize }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> Nenhum grupo cadastrado.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

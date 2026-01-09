@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'student_portal:home' %}">Portal do Aluno</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Notificação</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="badge {{ notificacao.get_prioridade_badge_class }} me-2">
+                            {{ notificacao.get_prioridade_display }}
+                        </span>
+                        {% for grupo in notificacao.grupos.all %}
+                            <span class="badge" style="background-color: {{ grupo.cor }};">
+                                <i class="fas {{ grupo.icone }}"></i> {{ grupo.nome }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                    <small>{{ notificacao.data_publicacao|date:"d/m/Y H:i" }}</small>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <h2 class="card-title mb-3">{{ notificacao.titulo }}</h2>
+                
+                <div class="mb-4">
+                    <small class="text-muted">
+                        <i class="fas fa-user"></i> Enviado por: <strong>{{ notificacao.autor.get_full_name|default:notificacao.autor.username }}</strong>
+                        <br>
+                        <i class="fas fa-clock"></i> {{ notificacao.data_publicacao|timesince }} atrás
+                    </small>
+                </div>
+                
+                <hr>
+                
+                <div class="notificacao-conteudo">
+                    {{ notificacao.conteudo|linebreaks }}
+                </div>
+                
+                {% if notificacao.anexos.all %}
+                <hr>
+                <h5 class="mb-3"><i class="fas fa-paperclip"></i> Anexos ({{ notificacao.anexos.count }})</h5>
+                <div class="list-group">
+                    {% for anexo in notificacao.anexos.all %}
+                    <a href="{{ anexo.arquivo.url }}" target="_blank" class="list-group-item list-group-item-action">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas {{ anexo.get_icone }} fa-2x text-primary"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-0">{{ anexo.nome_original }}</h6>
+                                <small class="text-muted">
+                                    {{ anexo.get_tamanho_formatado }}
+                                    {% if anexo.tipo_arquivo %}
+                                        • {{ anexo.tipo_arquivo }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="card-footer bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'student_portal:home' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                    <small class="text-muted">
+                        <i class="fas fa-check-circle text-success"></i> Marcada como lida
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.notificacao-conteudo {
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+</style>
+{% endblock %}
+

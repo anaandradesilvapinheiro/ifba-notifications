@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ notificacao.titulo }}</title>
+    <style>
+        /* Reset CSS para emails */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #333333;
+            background-color: #f4f4f4;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+        
+        .email-header {
+            background: linear-gradient(135deg, #2d5f3f 0%, #3a7a52 100%);
+            color: #ffffff;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .email-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .email-header .logo {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .email-body {
+            padding: 30px 20px;
+        }
+        
+        .notification-meta {
+            background-color: #f8f9fa;
+            border-left: 4px solid #2d5f3f;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .notification-meta p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .notification-meta strong {
+            color: #2d5f3f;
+        }
+        
+        .priority-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 8px;
+        }
+        
+        .priority-baixa {
+            background-color: #6c757d;
+            color: #ffffff;
+        }
+        
+        .priority-normal {
+            background-color: #0d6efd;
+            color: #ffffff;
+        }
+        
+        .priority-alta {
+            background-color: #fd7e14;
+            color: #ffffff;
+        }
+        
+        .priority-urgente {
+            background-color: #dc3545;
+            color: #ffffff;
+        }
+        
+        .grupo-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            margin: 4px 4px 4px 0;
+            color: #ffffff;
+        }
+        
+        .notification-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d5f3f;
+            margin: 20px 0 15px 0;
+        }
+        
+        .notification-content {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333333;
+            margin-bottom: 25px;
+            white-space: pre-wrap;
+        }
+        
+        .attachments-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+        
+        .attachments-section h3 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            color: #2d5f3f;
+        }
+        
+        .attachment-item {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .attachment-icon {
+            font-size: 24px;
+            margin-right: 12px;
+            color: #0d6efd;
+        }
+        
+        .attachment-info {
+            flex-grow: 1;
+        }
+        
+        .attachment-name {
+            font-weight: 600;
+            color: #333333;
+            margin: 0;
+        }
+        
+        .attachment-size {
+            font-size: 12px;
+            color: #6c757d;
+            margin: 0;
+        }
+        
+        .email-footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .email-footer p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .email-footer a {
+            color: #2d5f3f;
+            text-decoration: none;
+        }
+        
+        .email-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #2d5f3f;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        
+        .button:hover {
+            background-color: #3a7a52;
+        }
+        
+        /* Responsividade */
+        @media only screen and (max-width: 600px) {
+            .email-header h1 {
+                font-size: 20px;
+            }
+            
+            .notification-title {
+                font-size: 18px;
+            }
+            
+            .notification-content {
+                font-size: 14px;
+            }
+            
+            .email-body {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="email-header">
+            <div class="logo">🔔</div>
+            <h1>IFBA Notificações</h1>
+        </div>
+        
+        <!-- Body -->
+        <div class="email-body">
+            <!-- Saudação -->
+            <p>Olá, <strong>{{ destinatario.get_full_name|default:destinatario.username }}</strong>!</p>
+            <p>Você recebeu uma nova notificação:</p>
+            
+            <!-- Metadados -->
+            <div class="notification-meta">
+                <p>
+                    <strong>Prioridade:</strong>
+                    <span class="priority-badge priority-{{ notificacao.prioridade|lower }}">
+                        {{ notificacao.get_prioridade_display }}
+                    </span>
+                </p>
+                <p>
+                    <strong>Grupos:</strong>
+                    {% for grupo in grupos %}
+                    <span class="grupo-badge" style="background-color: {{ grupo.cor }};">
+                        {{ grupo.nome }}
+                    </span>
+                    {% endfor %}
+                </p>
+                <p><strong>Autor:</strong> {{ notificacao.autor.get_full_name }}</p>
+                <p><strong>Data:</strong> {{ notificacao.data_publicacao|date:"d/m/Y H:i" }}</p>
+            </div>
+            
+            <!-- Título -->
+            <h2 class="notification-title">{{ notificacao.titulo }}</h2>
+            
+            <!-- Conteúdo -->
+            <div class="notification-content">{{ notificacao.conteudo }}</div>
+            
+            <!-- Anexos -->
+            {% if anexos %}
+            <div class="attachments-section">
+                <h3>📎 Anexos ({{ anexos|length }})</h3>
+                {% for anexo in anexos %}
+                <div class="attachment-item">
+                    <div class="attachment-icon">📄</div>
+                    <div class="attachment-info">
+                        <p class="attachment-name">{{ anexo.nome_original }}</p>
+                        <p class="attachment-size">{{ anexo.get_tamanho_formatado }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+                <p style="font-size: 13px; color: #6c757d; margin-top: 10px;">
+                    <em>Para baixar os anexos, acesse o portal do aluno.</em>
+                </p>
+            </div>
+            {% endif %}
+            
+            <!-- Botão de ação -->
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{{ request.scheme }}://{{ request.get_host }}/portal/" class="button">
+                    Acessar Portal do Aluno
+                </a>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="email-footer">
+            <p><strong>Instituto Federal da Bahia - IFBA</strong></p>
+            <p>Este é um email automático, por favor não responda.</p>
+            <p>
+                Se você não deseja mais receber notificações por email,
+                <a href="{{ request.scheme }}://{{ request.get_host }}/portal/grupos/">
+                    gerencie suas preferências aqui
+                </a>.
+            </p>
+            <p style="margin-top: 15px; font-size: 11px;">
+                © {{ "now"|date:"Y" }} IFBA - Todos os direitos reservados
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+
